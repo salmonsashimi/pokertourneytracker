@@ -142,12 +142,16 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
       ? 'BREAK'
       : `${formatBlindValue(currentLevel.smallBlind)}/${formatBlindValue(currentLevel.bigBlind)}`
   const currentAnte =
-    currentLevel.kind === 'break' ? 'BREAK' : formatBlindValue(currentLevel.bigBlind)
+    currentLevel.kind === 'break'
+      ? 'BREAK'
+      : formatBlindValue(currentLevel.ante ?? currentLevel.smallBlind)
   const nextBlinds = !nextLevel
     ? '-'
     : nextLevel.kind === 'break'
       ? 'BREAK'
-      : `${formatBlindValue(nextLevel.smallBlind)}/${formatBlindValue(nextLevel.bigBlind)}`
+      : nextLevel.ante !== undefined
+        ? `${formatBlindValue(nextLevel.ante)}/${formatBlindValue(nextLevel.smallBlind)}/${formatBlindValue(nextLevel.bigBlind)}`
+        : `${formatBlindValue(nextLevel.smallBlind)}/${formatBlindValue(nextLevel.bigBlind)}`
   const nextBreakIndex = blindStructure.levels.findIndex(
     (level, index) => index > currentLevelIndex && level.kind === 'break',
   )

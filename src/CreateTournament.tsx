@@ -367,6 +367,7 @@ function CreateTournament() {
                     <tr>
                       <th scope="col">Level</th>
                       <th scope="col">Blinds</th>
+                      <th scope="col">Ante</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -383,6 +384,11 @@ function CreateTournament() {
                           ) : (
                             `${blindLevel.smallBlind}/${blindLevel.bigBlind}`
                           )}
+                        </td>
+                        <td className={blindLevel.kind === 'break' ? 'blind-break-label' : undefined}>
+                          {blindLevel.kind === 'break'
+                            ? 'BREAK'
+                            : (blindLevel.ante ?? blindLevel.smallBlind)}
                         </td>
                       </tr>
                     ))}

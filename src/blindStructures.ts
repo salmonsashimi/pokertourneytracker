@@ -5,6 +5,7 @@ export type BlindLevel =
       kind: 'level'
       smallBlind: string
       bigBlind: string
+      ante?: string
     }
   | {
       kind: 'break'
@@ -28,6 +29,7 @@ export const blindStructures: BlindStructure[] = blindStructuresJson.map((struct
       kind: 'level',
       smallBlind: String(level.smallBlind),
       bigBlind: String(level.bigBlind),
+      ...('ante' in level ? { ante: String(level.ante) } : {}),
     }
   }),
 }))

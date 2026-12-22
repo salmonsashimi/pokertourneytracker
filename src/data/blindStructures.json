@@ -70,5 +70,41 @@
       { "kind": "level", "smallBlind": 115000, "bigBlind": 230000 },
       { "kind": "break" }
     ]
+  },
+  {
+    "id": "tpr-limit",
+    "name": "TPR - limit",
+    "levels": [
+      { "kind": "level", "smallBlind": 100, "bigBlind": 200, "ante": 25 },
+      { "kind": "level", "smallBlind": 150, "bigBlind": 300, "ante": 50 },
+      { "kind": "level", "smallBlind": 200, "bigBlind": 400, "ante": 75 },
+      { "kind": "level", "smallBlind": 300, "bigBlind": 600, "ante": 100 },
+      { "kind": "level", "smallBlind": 400, "bigBlind": 800, "ante": 150 },
+      { "kind": "break" },
+      { "kind": "level", "smallBlind": 500, "bigBlind": 1000, "ante": 200 },
+      { "kind": "level", "smallBlind": 700, "bigBlind": 1400, "ante": 250 },
+      { "kind": "level", "smallBlind": 900, "bigBlind": 1800, "ante": 300 },
+      { "kind": "level", "smallBlind": 1200, "bigBlind": 2400, "ante": 400 },
+      { "kind": "level", "smallBlind": 1600, "bigBlind": 3200, "ante": 500 },
+      { "kind": "break" },
+      { "kind": "level", "smallBlind": 2000, "bigBlind": 4000, "ante": 600 },
+      { "kind": "level", "smallBlind": 2600, "bigBlind": 5200, "ante": 800 },
+      { "kind": "level", "smallBlind": 3400, "bigBlind": 6800, "ante": 1000 },
+      { "kind": "level", "smallBlind": 4400, "bigBlind": 8800, "ante": 1300 },
+      { "kind": "level", "smallBlind": 5600, "bigBlind": 11200, "ante": 1600 },
+      { "kind": "break" },
+      { "kind": "level", "smallBlind": 7200, "bigBlind": 14400, "ante": 2000 },
+      { "kind": "level", "smallBlind": 9200, "bigBlind": 18400, "ante": 2500 },
+      { "kind": "level", "smallBlind": 12000, "bigBlind": 24000, "ante": 3200 },
+      { "kind": "level", "smallBlind": 16000, "bigBlind": 32000, "ante": 4000 },
+      { "kind": "level", "smallBlind": 22000, "bigBlind": 44000, "ante": 5000 },
+      { "kind": "break" },
+      { "kind": "level", "smallBlind": 30000, "bigBlind": 60000, "ante": 6000 },
+      { "kind": "level", "smallBlind": 42000, "bigBlind": 84000, "ante": 8000 },
+      { "kind": "level", "smallBlind": 58000, "bigBlind": 116000, "ante": 11000 },
+      { "kind": "level", "smallBlind": 80000, "bigBlind": 160000, "ante": 15000 },
+      { "kind": "level", "smallBlind": 110000, "bigBlind": 220000, "ante": 20000 },
+      { "kind": "break" }
+    ]
   }
 ]
