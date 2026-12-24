@@ -77,11 +77,7 @@ function isStoredTournamentConfig(value: unknown): value is StoredTournamentConf
   )
 }
 
-export function readTournamentConfig(): TournamentConfig {
-  const serializedConfig = window.localStorage.getItem(TOURNAMENT_CONFIG_STORAGE_KEY)
-  if (serializedConfig === null) return defaultTournamentConfig
-
-  const config: unknown = JSON.parse(serializedConfig)
+export function parseTournamentConfig(config: unknown): TournamentConfig {
   if (!isStoredTournamentConfig(config)) {
     throw new Error('Saved tournament configuration is invalid.')
   }
@@ -98,6 +94,13 @@ export function readTournamentConfig(): TournamentConfig {
           ? 'apr'
           : config.blindStructureId,
   }
+}
+
+export function readTournamentConfig(): TournamentConfig {
+  const serializedConfig = window.localStorage.getItem(TOURNAMENT_CONFIG_STORAGE_KEY)
+  if (serializedConfig === null) return defaultTournamentConfig
+
+  return parseTournamentConfig(JSON.parse(serializedConfig))
 }
 
 export function saveTournamentConfig(config: TournamentConfig) {

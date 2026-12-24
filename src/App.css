@@ -300,6 +300,18 @@ input:focus-visible {
   gap: 9px;
 }
 
+.prize-list.buy-in-list li {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.buy-in-list li span {
+  overflow-wrap: anywhere;
+}
+
+.buy-in-list li strong {
+  white-space: nowrap;
+}
+
 .prize-list li span {
   color: #bdbdc9;
   font-size: 23px;

@@ -1,46 +1,51 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  readTournamentConfig,
-  TOURNAMENT_CONFIG_STORAGE_KEY,
-} from './tournamentConfig'
-import {
-  readTournamentRuntime,
-  TOURNAMENT_RUNTIME_STORAGE_KEY,
-} from './tournamentRuntime'
+  deleteSavedTournament,
+  readSavedTournaments,
+  resumeSavedTournament,
+  TOURNAMENT_ARCHIVE_STORAGE_KEY,
+  type SavedTournament,
+} from './tournamentArchive'
+import { TOURNAMENT_CONFIG_STORAGE_KEY } from './tournamentConfig'
+import { TOURNAMENT_RUNTIME_STORAGE_KEY } from './tournamentRuntime'
 import './LandingPage.css'
-
-type SavedTournamentSummary = {
-  name: string
-  isRunning: boolean
-}
-
-function readSavedTournamentSummary(): SavedTournamentSummary | null {
-  const runtime = readTournamentRuntime()
-  if (!runtime) return null
-
-  return {
-    name: readTournamentConfig().tournamentName,
-    isRunning: runtime.isRunning,
-  }
-}
 
 function LandingPage() {
   const navigate = useNavigate()
-  const [savedTournament, setSavedTournament] = useState(readSavedTournamentSummary)
+  const [savedTournaments, setSavedTournaments] = useState(readSavedTournaments)
 
   useEffect(() => {
     const handleStorage = (event: StorageEvent) => {
       if (
+        event.key === TOURNAMENT_ARCHIVE_STORAGE_KEY ||
         event.key === TOURNAMENT_RUNTIME_STORAGE_KEY ||
         event.key === TOURNAMENT_CONFIG_STORAGE_KEY
       ) {
-        setSavedTournament(readSavedTournamentSummary())
+        setSavedTournaments(readSavedTournaments())
       }
     }
     window.addEventListener('storage', handleStorage)
     return () => window.removeEventListener('storage', handleStorage)
   }, [])
+
+  function resumeTournament(tournament: SavedTournament) {
+    resumeSavedTournament(tournament.id)
+    navigate('/admin')
+  }
+
+  function deleteTournament(tournament: SavedTournament) {
+    if (!window.confirm(`Delete "${tournament.config.tournamentName}" from saved tournaments?`)) {
+      return
+    }
+    deleteSavedTournament(tournament.id)
+    setSavedTournaments(readSavedTournaments())
+  }
+
+  const sortedTournaments = [...savedTournaments].sort(
+    (tournamentA, tournamentB) =>
+      tournamentB.updatedAt.localeCompare(tournamentA.updatedAt),
+  )
 
   return (
     <main className="landing-page">
@@ -61,41 +66,57 @@ function LandingPage() {
           </button>
         </section>
 
-        {savedTournament && (
-          <section aria-labelledby="saved-tournament-title" className="saved-tournament">
-            <div className="saved-tournament-details">
-              <p className="landing-eyebrow">Current tournament</p>
-              <h2 id="saved-tournament-title">{savedTournament.name}</h2>
-              <span className={savedTournament.isRunning ? 'tournament-status is-running' : 'tournament-status'}>
-                {savedTournament.isRunning ? 'Running' : 'Paused'}
-              </span>
-            </div>
-            <button
-              className="resume-tournament-button"
-              onClick={() => navigate('/admin')}
-              type="button"
-            >
-              Resume Tournament
-            </button>
-          </section>
-        )}
-
         <section aria-labelledby="previous-tournaments-title" className="previous-tournaments">
           <div className="previous-tournaments-heading">
-            <div>
-              <p className="landing-eyebrow">Tournament archive</p>
-              <h2 id="previous-tournaments-title">Previous Tournaments</h2>
-            </div>
+            <h2 id="previous-tournaments-title">Previous Tournaments</h2>
           </div>
-          <div className="previous-tournaments-empty">
-            <div aria-hidden="true" className="archive-icon">
-              <svg viewBox="0 0 24 24">
-                <path d="M4 7.5h16v12H4zM3 4.5h18v3H3zM9 12h6" />
-              </svg>
+          {sortedTournaments.length === 0 ? (
+            <div className="previous-tournaments-empty">
+              <div aria-hidden="true" className="archive-icon">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 7.5h16v12H4zM3 4.5h18v3H3zM9 12h6" />
+                </svg>
+              </div>
+              <h3>No saved tournaments yet</h3>
+              <p>Tournaments you create will appear here.</p>
             </div>
-            <h3>Tournament history is coming soon</h3>
-            <p>Past tournaments will be listed here.</p>
-          </div>
+          ) : (
+            <div className="previous-tournament-list">
+              {sortedTournaments.map((tournament) => (
+                <article className="saved-tournament" key={tournament.id}>
+                  <div className="saved-tournament-details">
+                    <h3>{tournament.config.tournamentName}</h3>
+                    <span
+                      className={
+                        tournament.runtime.isRunning
+                          ? 'tournament-status is-running'
+                          : 'tournament-status'
+                      }
+                    >
+                      {tournament.runtime.isRunning ? 'Running' : 'Paused'}
+                    </span>
+                  </div>
+                  <div className="saved-tournament-actions">
+                    <button
+                      className="resume-tournament-button"
+                      onClick={() => resumeTournament(tournament)}
+                      type="button"
+                    >
+                      Resume Tournament
+                    </button>
+                    <button
+                      aria-label={`Delete ${tournament.config.tournamentName}`}
+                      className="delete-tournament-button"
+                      onClick={() => deleteTournament(tournament)}
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       </div>
     </main>

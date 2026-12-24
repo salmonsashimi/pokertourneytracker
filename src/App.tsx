@@ -10,11 +10,11 @@ import {
   createInitialTournamentRuntime,
   parseTournamentRuntime,
   readTournamentRuntime,
-  saveTournamentRuntime,
   TOURNAMENT_RUNTIME_STORAGE_KEY,
   type TournamentPlayer,
   type TournamentRuntime,
 } from './tournamentRuntime'
+import { saveCurrentTournamentRuntime } from './tournamentArchive'
 import './App.css'
 
 type PlayerDialog = 'new-player' | 'bust-player' | 'rebuy' | null
@@ -98,11 +98,12 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
         blindStructure.levels[0].kind,
       ),
   )
+  const [showBuyIns, setShowBuyIns] = useState(false)
   const updateRuntime = useCallback(
     (transform: (current: TournamentRuntime) => TournamentRuntime) => {
       setRuntime((current) => {
         const next = transform(current)
-        if (next !== current) saveTournamentRuntime(next)
+        if (next !== current) saveCurrentTournamentRuntime(next)
         return next
       })
     },
@@ -178,6 +179,10 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
     place: formatOrdinalPlace(index + 1),
     amount: (totalPrizePool * percentage) / 100,
   }))
+  const buyInLeaderboard = [...players].sort(
+    (playerA, playerB) =>
+      playerB.entries - playerA.entries || playerA.name.localeCompare(playerB.name),
+  )
   const averageStack = stats.players > 0 ? Math.ceil(totalStack / stats.players) : 0
   const formattedAverageStack = averageStack.toLocaleString('en-US')
   const activeBlindLevel = [...blindStructure.levels.slice(0, currentLevelIndex + 1)]
@@ -238,6 +243,13 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
     }
     window.addEventListener('storage', handleStorage)
     return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setShowBuyIns((current) => !current)
+    }, 10_000)
+    return () => window.clearInterval(intervalId)
   }, [])
 
   useEffect(() => {
@@ -402,7 +414,7 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
               <button
                 className="outline-button return-button"
                 onClick={() => {
-                  saveTournamentRuntime({ ...runtime, isRunning: false })
+                  saveCurrentTournamentRuntime({ ...runtime, isRunning: false })
                   navigate('/')
                 }}
                 type="button"
@@ -482,7 +494,10 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
           </div>
         </section>
 
-        <aside className="side-panel right-panel" aria-label="Prize payouts">
+        <aside
+          className="side-panel right-panel"
+          aria-label={showBuyIns ? 'Player buy-ins' : 'Prize payouts'}
+        >
           {mode === 'admin' && (
             <div className="panel-top right-panel-top">
               <button
@@ -499,13 +514,20 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
             </div>
           )}
 
-          <ol className="prize-list">
-            {prizes.map(({ place, amount }) => (
-              <li key={place}>
-                <span>{place}</span>
-                <strong>{formatCurrency(amount)}</strong>
-              </li>
-            ))}
+          <ol className={`prize-list${showBuyIns ? ' buy-in-list' : ''}`}>
+            {showBuyIns
+              ? buyInLeaderboard.map((player) => (
+                  <li key={player.id}>
+                    <span>{player.name}</span>
+                    <strong>{player.entries}</strong>
+                  </li>
+                ))
+              : prizes.map(({ place, amount }) => (
+                  <li key={place}>
+                    <span>{place}</span>
+                    <strong>{formatCurrency(amount)}</strong>
+                  </li>
+                ))}
           </ol>
           <div className="prize-pool">
             <span className="prize-pool-label">Total Prize Pool</span>

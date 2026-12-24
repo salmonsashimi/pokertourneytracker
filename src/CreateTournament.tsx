@@ -5,10 +5,10 @@ import { formatOrdinalPlace } from './formatters'
 import './CreateTournament.css'
 import {
   defaultTournamentConfig,
-  saveTournamentConfig,
   type TournamentConfig,
 } from './tournamentConfig'
-import { createInitialTournamentRuntime, resetTournamentRuntime } from './tournamentRuntime'
+import { createSavedTournament } from './tournamentArchive'
+import { createInitialTournamentRuntime } from './tournamentRuntime'
 
 function CreateTournament() {
   const navigate = useNavigate()
@@ -83,14 +83,14 @@ function CreateTournament() {
       return
     }
 
-    resetTournamentRuntime(
+    createSavedTournament(
+      config,
       createInitialTournamentRuntime(
         config.levelDurationMinutes * 60,
         config.breakDurationMinutes * 60,
         blindStructure.levels[0].kind,
       ),
     )
-    saveTournamentConfig(config)
     setSubmitError('')
     navigate('/admin')
   }

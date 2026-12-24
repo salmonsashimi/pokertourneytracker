@@ -93,10 +93,21 @@
   margin: 0;
 }
 
-.saved-tournament-details h2 {
+.saved-tournament-details h3 {
   margin: 0;
   color: #f5f4f8;
   font-size: 19px;
+}
+
+.previous-tournament-list {
+  display: grid;
+  gap: 12px;
+}
+
+.saved-tournament-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 10px;
 }
 
 .tournament-status {
@@ -129,6 +140,21 @@
 
 .resume-tournament-button:hover {
   background: #393950;
+}
+
+.delete-tournament-button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #5b3b43;
+  border-radius: 6px;
+  background: #35232a;
+  color: #f5dce0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.delete-tournament-button:hover {
+  background: #4a2a32;
 }
 
 .previous-tournaments {
@@ -214,6 +240,10 @@
   }
 
   .resume-tournament-button {
+    flex: 1;
+  }
+
+  .saved-tournament-actions {
     width: 100%;
   }
 }
