@@ -607,6 +607,80 @@ input:focus-visible {
   color: #f5f4f8;
 }
 
+.seating-panel {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.poker-table-layout {
+  position: relative;
+  width: 100%;
+  min-width: 560px;
+  aspect-ratio: 1.55;
+  min-height: 360px;
+}
+
+.poker-table-surface {
+  position: absolute;
+  inset: 28% 14%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  border: 10px solid #6b5236;
+  border-radius: 999px;
+  background: radial-gradient(ellipse, #176146 0%, #104a3a 68%, #0d3d32 100%);
+  box-shadow: inset 0 0 0 3px #0a3028, 0 8px 20px #0005;
+  color: #f5f4f8;
+  text-align: center;
+}
+
+.poker-table-surface strong {
+  font-size: 15px;
+  letter-spacing: 0.14em;
+}
+
+.poker-table-surface span {
+  color: #c7ded5;
+  font-size: 12px;
+}
+
+.seating-seat {
+  position: absolute;
+  display: grid;
+  width: min(140px, 17%);
+  min-height: 54px;
+  align-content: center;
+  gap: 3px;
+  padding: 7px 10px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #49485c;
+  border-radius: 8px;
+  background: #141422;
+  box-shadow: 0 4px 12px #0006;
+  text-align: center;
+}
+
+.seating-seat.is-occupied {
+  border-color: #52d2e3;
+  background: #202c38;
+}
+
+.seating-seat span {
+  color: #aaa9b9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.seating-seat strong {
+  overflow-wrap: anywhere;
+  color: #f5f4f8;
+  font-size: 12px;
+}
+
 .player-info-panel {
   min-width: 0;
   min-height: 0;

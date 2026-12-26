@@ -18,7 +18,7 @@ import { saveCurrentTournamentRuntime } from './tournamentArchive'
 import './App.css'
 
 type PlayerDialog = 'new-player' | 'bust-player' | 'rebuy' | null
-type StatsTab = 'tournament-info' | 'player-info'
+type StatsTab = 'tournament-info' | 'player-info' | 'seating'
 type SeatAssignment = {
   name: string
   seat: number
@@ -43,6 +43,70 @@ function formatCountdown(seconds: number) {
 function formatBlindValue(value: string) {
   const numericValue = Number(value)
   return Number.isFinite(numericValue) ? numericValue.toLocaleString('en-US') : value
+}
+
+function getPillSeatPosition(index: number, seatCount: number) {
+  if (seatCount === 9) {
+    const nineSeatPositions = [
+      { left: '64%', top: '20%' },
+      { left: '84%', top: '40%' },
+      { left: '84%', top: '60%' },
+      { left: '70%', top: '80%' },
+      { left: '50%', top: '80%' },
+      { left: '30%', top: '80%' },
+      { left: '16%', top: '60%' },
+      { left: '16%', top: '40%' },
+      { left: '36%', top: '20%' },
+    ]
+    return nineSeatPositions[index]
+  }
+
+  const tableHeight = 1 / 1.55
+  const top = 0.28 * tableHeight
+  const bottom = 0.72 * tableHeight
+  const radius = (bottom - top) / 2
+  const leftCenter = 0.14 + radius
+  const rightCenter = 0.86 - radius
+  const straightLength = rightCenter - leftCenter
+  const arcLength = Math.PI * radius
+  const perimeter = 2 * straightLength + 2 * arcLength
+  const distance = ((index + 0.5) / seatCount) * perimeter
+  let x: number
+  let y: number
+  let normalX: number
+  let normalY: number
+
+  if (distance < straightLength) {
+    x = leftCenter + distance
+    y = top
+    normalX = 0
+    normalY = -1
+  } else if (distance < straightLength + arcLength) {
+    const arcDistance = distance - straightLength
+    const angle = -Math.PI / 2 + arcDistance / radius
+    x = rightCenter + radius * Math.cos(angle)
+    y = tableHeight / 2 + radius * Math.sin(angle)
+    normalX = Math.cos(angle)
+    normalY = Math.sin(angle)
+  } else if (distance < 2 * straightLength + arcLength) {
+    const bottomDistance = distance - straightLength - arcLength
+    x = rightCenter - bottomDistance
+    y = bottom
+    normalX = 0
+    normalY = 1
+  } else {
+    const arcDistance = distance - 2 * straightLength - arcLength
+    const angle = Math.PI / 2 + arcDistance / radius
+    x = leftCenter + radius * Math.cos(angle)
+    y = tableHeight / 2 + radius * Math.sin(angle)
+    normalX = Math.cos(angle)
+    normalY = Math.sin(angle)
+  }
+
+  return {
+    left: `${(x + normalX * 0.055) * 100}%`,
+    top: `${((y + normalY * tableHeight * 0.07) / tableHeight) * 100}%`,
+  }
 }
 
 function formatCurrency(amount: number) {
@@ -125,6 +189,14 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
   const activePlayersBySeat = [...activePlayers].sort(
     (playerA, playerB) => (playerA.seat ?? Infinity) - (playerB.seat ?? Infinity),
   )
+  const seatingPositions = Array.from({ length: tournamentConfig.maxSeats }, (_, index) => {
+    const seatNumber = index + 1
+    return {
+      seatNumber,
+      player: activePlayersBySeat.find((player) => player.seat === seatNumber),
+      ...getPillSeatPosition(index, tournamentConfig.maxSeats),
+    }
+  })
   const bustedPlayers = players.filter((player) => !player.isActive)
   const stats = {
     players: activePlayers.length,
@@ -953,6 +1025,17 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
               >
                 Player Info
               </button>
+              <button
+                aria-controls="seating-panel"
+                aria-selected={statsTab === 'seating'}
+                className="stats-tab"
+                id="seating-tab"
+                onClick={() => setStatsTab('seating')}
+                role="tab"
+                type="button"
+              >
+                Seating
+              </button>
             </div>
             {statsTab === 'tournament-info' ? (
               <div
@@ -969,7 +1052,7 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
                   </div>
                 ))}
               </div>
-            ) : (
+            ) : statsTab === 'player-info' ? (
               <div
                 aria-labelledby="player-info-tab"
                 className="player-info-panel"
@@ -1050,6 +1133,35 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
                       </tr>
                     </tfoot>
                   </table>
+                </div>
+              </div>
+            ) : (
+              <div
+                aria-label="Player seating arrangement"
+                aria-labelledby="seating-tab"
+                className="seating-panel"
+                id="seating-panel"
+                role="tabpanel"
+                tabIndex={0}
+              >
+                <div className="poker-table-layout">
+                  <div className="poker-table-surface">
+                    <strong>POKER TABLE</strong>
+                    <span>
+                      {activePlayers.length} / {tournamentConfig.maxSeats} seated
+                    </span>
+                  </div>
+                  {seatingPositions.map(({ seatNumber, player, left, top }) => (
+                    <div
+                      aria-label={`Seat ${seatNumber}: ${player?.name ?? 'Empty'}`}
+                      className={`seating-seat${player ? ' is-occupied' : ''}`}
+                      key={seatNumber}
+                      style={{ left, top }}
+                    >
+                      <span>Seat {seatNumber}</span>
+                      <strong>{player?.name ?? 'Empty'}</strong>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
