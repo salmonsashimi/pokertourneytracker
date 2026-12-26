@@ -396,6 +396,12 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
     updateRuntime,
   ])
 
+  useEffect(() => {
+    if (!notice) return
+    const timeoutId = window.setTimeout(() => setNotice(''), 4_000)
+    return () => window.clearTimeout(timeoutId)
+  }, [notice])
+
   function updatePlayers(transform: (current: TournamentPlayer[]) => TournamentPlayer[]) {
     updateRuntime((current) => ({
       ...current,
@@ -456,6 +462,7 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
       playerHistory: [...current.playerHistory, current.players].slice(-20),
       nextPlayerId: current.nextPlayerId + 1,
     }))
+    setNotice(`${name} bought in.`)
     setSeatAssignment({ name, seat, action: 'buy-in' })
     setPlayerNameError('')
     setPlayerActionError('')
@@ -471,6 +478,9 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
 
   function bustSelectedPlayers() {
     const selectedIds = new Set(selectedBustPlayerIds)
+    const bustedNames = players
+      .filter((player) => selectedIds.has(player.id) && player.isActive)
+      .map((player) => player.name)
     updateRuntime((current) => {
       const selectedInBustOrder = selectedBustPlayerIds.filter((id) =>
         current.players.some((player) => player.id === id && player.isActive),
@@ -497,6 +507,11 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
         playerHistory: [...current.playerHistory, current.players].slice(-20),
       }
     })
+    if (bustedNames.length === 1) {
+      setNotice(`${bustedNames[0]} busted out.`)
+    } else if (bustedNames.length > 1) {
+      setNotice(`${bustedNames.length} players busted out.`)
+    }
     closePlayerDialog()
   }
 
@@ -521,6 +536,7 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
           : player,
       ),
     )
+    setNotice(`${playerToRebuy.name} rebought.`)
     setSeatAssignment({ name: playerToRebuy.name, seat, action: 'rebuy' })
     setPlayerActionError('')
   }
