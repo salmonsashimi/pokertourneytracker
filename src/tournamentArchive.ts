@@ -135,6 +135,9 @@ export function resumeSavedTournament(id: string) {
   if (!tournament) {
     throw new Error(`Saved tournament "${id}" was not found.`)
   }
+  if (tournament.runtime.endedAt) {
+    throw new Error(`Ended tournament "${id}" cannot be resumed.`)
+  }
 
   const runtime = { ...tournament.runtime, isRunning: true }
   const updatedTournament = {

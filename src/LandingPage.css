@@ -126,6 +126,11 @@
   color: #78dfb0;
 }
 
+.tournament-status.is-ended {
+  background: #2c2b3b;
+  color: #c7c6d1;
+}
+
 .resume-tournament-button {
   flex: 0 0 auto;
   min-height: 40px;

@@ -1,6 +1,6 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { blindStructures, getBlindLevelNumber } from './blindStructures'
+import { blindStructures, getBlindLevelNumber, type BlindLevel } from './blindStructures'
 import { formatOrdinalPlace } from './formatters'
 import {
   readTournamentConfig,
@@ -38,6 +38,28 @@ function formatCountdown(seconds: number) {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(
     remainingSeconds,
   ).padStart(2, '0')}`
+}
+
+function inferElapsedSeconds(
+  runtime: TournamentRuntime,
+  levels: BlindLevel[],
+  levelDurationSeconds: number,
+  breakDurationSeconds: number,
+) {
+  if (runtime.elapsedSeconds !== undefined) return runtime.elapsedSeconds
+
+  const levelIndex = Math.min(runtime.currentLevelIndex, levels.length - 1)
+  const completedDuration = levels
+    .slice(0, levelIndex)
+    .reduce(
+      (duration, level) =>
+        duration + (level.kind === 'break' ? breakDurationSeconds : levelDurationSeconds),
+      0,
+    )
+  const currentLevel = levels[levelIndex]
+  const currentDuration =
+    currentLevel?.kind === 'break' ? breakDurationSeconds : levelDurationSeconds
+  return completedDuration + Math.max(0, currentDuration - runtime.secondsLeft)
 }
 
 function formatBlindValue(value: string) {
@@ -176,6 +198,7 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
   const { currentLevelIndex, secondsLeft, isRunning } = runtime
   const [notice, setNotice] = useState('')
   const [isStatsOpen, setIsStatsOpen] = useState(false)
+  const [isEndTournamentConfirmOpen, setIsEndTournamentConfirmOpen] = useState(false)
   const [statsTab, setStatsTab] = useState<StatsTab>('tournament-info')
   const [playerDialog, setPlayerDialog] = useState<PlayerDialog>(null)
   const [newPlayerName, setNewPlayerName] = useState('')
@@ -243,10 +266,10 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
   const formattedNextBreak =
     nextBreakInSeconds === null ? '--:--:--' : formatCountdown(nextBreakInSeconds)
   const totalStack = stats.entries * tournamentConfig.startingStack
-  const totalPrizePool = Math.max(
-    0,
-    stats.entries * tournamentConfig.buyIn - tournamentConfig.dealerCost,
-  )
+  const totalPrizePool =
+    stats.players * tournamentConfig.buyIn +
+    (stats.entries - stats.players) * tournamentConfig.rebuy -
+    tournamentConfig.dealerCost
   const prizes = tournamentConfig.prizePercentages.map((percentage, index) => ({
     place: formatOrdinalPlace(index + 1),
     amount: (totalPrizePool * percentage) / 100,
@@ -318,6 +341,10 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
   }, [])
 
   useEffect(() => {
+    if (runtime.endedAt) navigate('/summary', { replace: true })
+  }, [navigate, runtime.endedAt])
+
+  useEffect(() => {
     const intervalId = window.setInterval(() => {
       setShowBuyIns((current) => !current)
     }, 10_000)
@@ -330,8 +357,19 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
     const intervalId = window.setInterval(() => {
       updateRuntime((current) => {
         if (!current.isRunning) return current
+        const elapsedSeconds =
+          inferElapsedSeconds(
+            current,
+            blindStructure.levels,
+            levelDurationSeconds,
+            breakDurationSeconds,
+          ) + 1
         if (current.secondsLeft > 1) {
-          return { ...current, secondsLeft: current.secondsLeft - 1 }
+          return {
+            ...current,
+            secondsLeft: current.secondsLeft - 1,
+            elapsedSeconds,
+          }
         }
 
         const nextLevelIndex = Math.min(
@@ -343,6 +381,7 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
           ...current,
           currentLevelIndex: nextLevelIndex,
           secondsLeft: nextLevel.kind === 'break' ? breakDurationSeconds : levelDurationSeconds,
+          elapsedSeconds,
         }
       })
     }, 1000)
@@ -432,11 +471,32 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
 
   function bustSelectedPlayers() {
     const selectedIds = new Set(selectedBustPlayerIds)
-    updatePlayers((current) =>
-      current.map((player) =>
-        selectedIds.has(player.id) ? { ...player, isActive: false, seat: null } : player,
-      ),
-    )
+    updateRuntime((current) => {
+      const selectedInBustOrder = selectedBustPlayerIds.filter((id) =>
+        current.players.some((player) => player.id === id && player.isActive),
+      )
+      let nextBustOrder = current.players.reduce(
+        (highest, player) => Math.max(highest, player.bustedAt ?? player.id),
+        0,
+      )
+      const bustOrderById = new Map(
+        selectedInBustOrder.map((id) => [id, ++nextBustOrder]),
+      )
+      return {
+        ...current,
+        players: current.players.map((player) =>
+          selectedIds.has(player.id) && player.isActive
+            ? {
+                ...player,
+                isActive: false,
+                seat: null,
+                bustedAt: bustOrderById.get(player.id),
+              }
+            : player,
+        ),
+        playerHistory: [...current.playerHistory, current.players].slice(-20),
+      }
+    })
     closePlayerDialog()
   }
 
@@ -463,6 +523,33 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
     )
     setSeatAssignment({ name: playerToRebuy.name, seat, action: 'rebuy' })
     setPlayerActionError('')
+  }
+
+  function requestEndTournament() {
+    if (activePlayers.length > 1 || runtime.endedAt) return
+    const pausedRuntime = { ...runtime, isRunning: false }
+    saveCurrentTournamentRuntime(pausedRuntime)
+    setRuntime(pausedRuntime)
+    setIsEndTournamentConfirmOpen(true)
+  }
+
+  function confirmEndTournament() {
+    const currentRuntime = readTournamentRuntime() ?? runtime
+    if (currentRuntime.players.filter((player) => player.isActive).length > 1) {
+      setIsEndTournamentConfirmOpen(false)
+      setNotice('The tournament cannot end while more than one player remains.')
+      return
+    }
+
+    const endedRuntime = {
+      ...currentRuntime,
+      isRunning: false,
+      endedAt: new Date().toISOString(),
+    }
+    saveCurrentTournamentRuntime(endedRuntime)
+    setRuntime(endedRuntime)
+    setIsEndTournamentConfirmOpen(false)
+    navigate('/summary')
   }
 
   async function toggleFullscreen() {
@@ -759,6 +846,19 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
           >
             Tournament Stats
           </button>
+          <button
+            className="end-tournament-button"
+            disabled={activePlayers.length > 1 || Boolean(runtime.endedAt)}
+            onClick={requestEndTournament}
+            title={
+              activePlayers.length > 1
+                ? 'End the tournament when one or fewer players remain.'
+                : undefined
+            }
+            type="button"
+          >
+            End Tournament
+          </button>
         </div>
       </footer>}
 
@@ -978,6 +1078,44 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
                 </form>
               )
             )}
+          </section>
+        </div>
+      )}
+
+      {mode === 'admin' && isEndTournamentConfirmOpen && (
+        <div
+          className="dialog-backdrop"
+          onMouseDown={() => setIsEndTournamentConfirmOpen(false)}
+        >
+          <section
+            aria-labelledby="end-tournament-title"
+            className="stats-dialog player-dialog end-tournament-dialog"
+            onMouseDown={(event) => event.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="dialog-heading">
+              <h2 id="end-tournament-title">End Tournament</h2>
+            </div>
+            <div className="player-dialog-content">
+              <p>Are you sure you want to end the tournament?</p>
+              <div className="player-dialog-actions">
+                <button
+                  className="player-dialog-cancel"
+                  onClick={() => setIsEndTournamentConfirmOpen(false)}
+                  type="button"
+                >
+                  No
+                </button>
+                <button
+                  className="end-tournament-confirm"
+                  onClick={confirmEndTournament}
+                  type="button"
+                >
+                  Yes
+                </button>
+              </div>
+            </div>
           </section>
         </div>
       )}

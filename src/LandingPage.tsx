@@ -30,6 +30,10 @@ function LandingPage() {
   }, [])
 
   function resumeTournament(tournament: SavedTournament) {
+    if (tournament.runtime.endedAt) {
+      navigate(`/summary/${tournament.id}`)
+      return
+    }
     resumeSavedTournament(tournament.id)
     navigate('/admin')
   }
@@ -88,12 +92,18 @@ function LandingPage() {
                     <h3>{tournament.config.tournamentName}</h3>
                     <span
                       className={
-                        tournament.runtime.isRunning
-                          ? 'tournament-status is-running'
-                          : 'tournament-status'
+                        tournament.runtime.endedAt
+                          ? 'tournament-status is-ended'
+                          : tournament.runtime.isRunning
+                            ? 'tournament-status is-running'
+                            : 'tournament-status'
                       }
                     >
-                      {tournament.runtime.isRunning ? 'Running' : 'Paused'}
+                      {tournament.runtime.endedAt
+                        ? 'Ended'
+                        : tournament.runtime.isRunning
+                          ? 'Running'
+                          : 'Paused'}
                     </span>
                   </div>
                   <div className="saved-tournament-actions">
@@ -102,7 +112,7 @@ function LandingPage() {
                       onClick={() => resumeTournament(tournament)}
                       type="button"
                     >
-                      Resume Tournament
+                      {tournament.runtime.endedAt ? 'View Summary' : 'Resume Tournament'}
                     </button>
                     <button
                       aria-label={`Delete ${tournament.config.tournamentName}`}

@@ -6,12 +6,15 @@ export type TournamentPlayer = {
   isActive: boolean
   seat: number | null
   entries: number
+  bustedAt?: number
 }
 
 export type TournamentRuntime = {
   currentLevelIndex: number
   secondsLeft: number
   isRunning: boolean
+  elapsedSeconds?: number
+  endedAt?: string
   players: TournamentPlayer[]
   playerHistory: TournamentPlayer[][]
   nextPlayerId: number
@@ -26,6 +29,7 @@ export function createInitialTournamentRuntime(
     currentLevelIndex: 0,
     secondsLeft: firstLevelKind === 'break' ? breakDurationSeconds : levelDurationSeconds,
     isRunning: true,
+    elapsedSeconds: 0,
     players: [],
     playerHistory: [],
     nextPlayerId: 1,
@@ -44,7 +48,11 @@ function isTournamentPlayer(value: unknown): value is TournamentPlayer {
       (typeof player.seat === 'number' && Number.isInteger(player.seat) && player.seat > 0)) &&
     typeof player.entries === 'number' &&
     Number.isInteger(player.entries) &&
-    player.entries > 0
+    player.entries > 0 &&
+    (player.bustedAt === undefined ||
+      (typeof player.bustedAt === 'number' &&
+        Number.isInteger(player.bustedAt) &&
+        player.bustedAt > 0))
   )
 }
 
@@ -63,6 +71,11 @@ function isTournamentRuntime(value: unknown): value is TournamentRuntime {
     Number.isFinite(runtime.secondsLeft) &&
     runtime.secondsLeft >= 0 &&
     typeof runtime.isRunning === 'boolean' &&
+    (runtime.elapsedSeconds === undefined ||
+      (typeof runtime.elapsedSeconds === 'number' &&
+        Number.isFinite(runtime.elapsedSeconds) &&
+        runtime.elapsedSeconds >= 0)) &&
+    (runtime.endedAt === undefined || typeof runtime.endedAt === 'string') &&
     isPlayerList(runtime.players) &&
     Array.isArray(runtime.playerHistory) &&
     runtime.playerHistory.every(isPlayerList) &&

@@ -471,7 +471,9 @@ input:focus-visible {
 
 .stats-button-area {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
   padding: 12px;
 }
 
@@ -482,6 +484,39 @@ input:focus-visible {
   border: 1px solid #3b3a4f;
   border-radius: 6px;
   background: var(--panel-raised);
+}
+
+.end-tournament-button,
+.end-tournament-confirm {
+  min-height: 29px;
+  border: 1px solid #6b343d;
+  border-radius: 6px;
+  background: #3a2028;
+  color: #ffe8eb;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.end-tournament-button:not(:disabled):hover,
+.end-tournament-confirm:hover {
+  background: #512832;
+}
+
+.end-tournament-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.end-tournament-confirm {
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 12px;
+}
+
+.end-tournament-dialog p {
+  margin: 0;
+  color: #f5f4f8;
+  font-size: 14px;
 }
 
 .notice {

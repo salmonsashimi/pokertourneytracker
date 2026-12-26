@@ -1,0 +1,223 @@
+.tournament-summary-page {
+  min-height: 100vh;
+  padding: 36px clamp(18px, 5vw, 64px) 56px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #101c35 0, transparent 48%),
+    var(--page-background);
+  color: #f5f4f8;
+}
+
+.tournament-summary-container {
+  display: grid;
+  width: min(100%, 1100px);
+  gap: 24px;
+  margin: 0 auto;
+}
+
+.tournament-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 18px 0;
+}
+
+.summary-eyebrow {
+  margin: 0 0 8px;
+  color: #52d2e3;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.tournament-summary-header h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(30px, 5vw, 46px);
+  letter-spacing: -0.04em;
+}
+
+.tournament-summary-header p:last-child {
+  margin: 8px 0 0;
+  color: #c1c0cc;
+}
+
+.summary-back-button {
+  min-height: 42px;
+  flex: 0 0 auto;
+  padding: 0 14px;
+  border: 1px solid #44435b;
+  border-radius: 6px;
+  background: #2a2a40;
+  color: #f5f4f8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.summary-back-button:hover {
+  background: #393950;
+}
+
+.summary-section {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #343449;
+  border-radius: 10px;
+  background: #1b1b2d;
+}
+
+.summary-section h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 19px;
+}
+
+.summary-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.summary-info-grid div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: #141422;
+}
+
+.summary-info-grid dt,
+.prize-pool-calculation > span {
+  color: #bdbdc9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.summary-info-grid dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: #f5f4f8;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.prize-pool-calculation {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #343449;
+  border-radius: 6px;
+  background: #141422;
+  text-align: center;
+}
+
+.prize-pool-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 10px;
+  row-gap: 16px;
+}
+
+.formula-value {
+  display: grid;
+  max-width: 150px;
+  justify-items: center;
+  gap: 5px;
+}
+
+.formula-value strong {
+  color: #52d2e3;
+  font-size: clamp(19px, 2.5vw, 28px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.formula-value small {
+  color: #bdbdc9;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.formula-value.is-result strong {
+  color: #78dfb0;
+}
+
+.formula-operator {
+  color: #f5f4f8;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.summary-payout-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.summary-payout-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.summary-payout-table th,
+.summary-payout-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #343449;
+  color: #f5f4f8;
+  font-size: 13px;
+  vertical-align: top;
+}
+
+.summary-payout-table thead th {
+  color: #bdbdc9;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.summary-payout-table tbody th {
+  font-weight: 600;
+}
+
+.summary-payout-table td small {
+  display: block;
+  margin-top: 4px;
+  color: #aaa9b9;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.summary-payout-table td:last-child {
+  color: #78dfb0;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.summary-payout-empty {
+  color: #aaa9b9 !important;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .tournament-summary-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .summary-back-button {
+    align-self: start;
+  }
+
+  .summary-section {
+    padding: 16px;
+  }
+}
