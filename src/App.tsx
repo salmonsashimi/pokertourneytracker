@@ -145,7 +145,7 @@ function App({ mode }: { mode: 'admin' | 'display' }) {
   const currentAnte =
     currentLevel.kind === 'break'
       ? 'BREAK'
-      : formatBlindValue(currentLevel.ante ?? currentLevel.smallBlind)
+      : formatBlindValue(currentLevel.ante ?? currentLevel.bigBlind)
   const nextBlinds = !nextLevel
     ? '-'
     : nextLevel.kind === 'break'

@@ -388,7 +388,7 @@ function CreateTournament() {
                         <td className={blindLevel.kind === 'break' ? 'blind-break-label' : undefined}>
                           {blindLevel.kind === 'break'
                             ? 'BREAK'
-                            : (blindLevel.ante ?? blindLevel.smallBlind)}
+                            : (blindLevel.ante ?? blindLevel.bigBlind)}
                         </td>
                       </tr>
                     ))}
